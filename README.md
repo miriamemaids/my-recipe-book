@@ -5,6 +5,7 @@ A shared recipe book at https://my-personal-recipe-book.netlify.app
 - Add recipes from a photo (cookbook page, handwritten card, screenshot), pasted text, or by typing.
 - Scale any recipe (½×, 1½×, 2×, 3× or an exact number of servings) with kitchen-friendly fractions.
 - Share a link anyone can open, or copy the recipe as text.
+- Holiday menus: plan a menu from your recipes, then log portions made and used and what was a hit. "Plan it again" brings last time's notes into next year.
 
 ## How it's hosted
 

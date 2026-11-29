@@ -70,7 +70,50 @@ export async function loadBook(s) {
     book = { recipes: SEED };
     await s.setJSON("book", book);
   }
+  if (!Array.isArray(book.menus)) book.menus = [];
   return book;
+}
+
+// Holiday menus: a list of dishes with portions, plus how it went afterwards.
+const VERDICTS = ["hit", "ok", "miss"];
+const num = (v) => { const n = Number(v); return n > 0 && n < 10000 ? Math.round(n * 100) / 100 : 0; };
+// Blank stays blank (null) so "not filled in yet" is different from 0.
+const opt = (v) => { if (v === "" || v == null) return null; const n = Number(v); return n >= 0 && n < 10000 ? Math.round(n * 100) / 100 : null; };
+const okId =(v) => typeof v === "string" && /^[a-z0-9-]{3,60}$/.test(v);
+export function cleanMenu(m) {
+  if (!m || typeof m !== "object" || !okId(m.id)) return null;
+  const title = str(m.title, 120).trim();
+  if (!title) return null;
+  const dishes = (Array.isArray(m.dishes) ? m.dishes : []).slice(0, 60).map((d) => {
+    if (!d || typeof d !== "object") return null;
+    const recipeId = okId(d.recipeId) ? d.recipeId : "";
+    const name = str(d.name, 120).trim();
+    if (!recipeId && !name) return null;
+    return {
+      id: okId(d.id) ? d.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      recipeId, name,
+      course: str(d.course, 40).trim(),
+      planned: num(d.planned),
+      made: opt(d.made),
+      used: opt(d.used),
+      verdict: VERDICTS.includes(d.verdict) ? d.verdict : "",
+      note: str(d.note, 2000).trim(),
+      last: str(d.last, 2000).trim(),
+    };
+  }).filter(Boolean);
+  return {
+    id: m.id, title,
+    holiday: str(m.holiday, 60).trim() || "Other",
+    date: /^\d{4}-\d{2}-\d{2}$/.test(m.date || "") ? m.date : "",
+    guests: num(m.guests),
+    dishes,
+    good: str(m.good, 4000).trim(),
+    bad: str(m.bad, 4000).trim(),
+    next: str(m.next, 4000).trim(),
+    notes: str(m.notes, 4000).trim(),
+    createdAt: Number(m.createdAt) || Date.now(),
+    updatedAt: Date.now(),
+  };
 }
 
 

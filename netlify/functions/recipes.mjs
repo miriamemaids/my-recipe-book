@@ -1,12 +1,12 @@
 import { json, store } from "../lib/shared.mjs";
-import { loadBook, putRecipe, cleanNote } from "../lib/book.mjs";
+import { loadBook, putRecipe, cleanNote, cleanMenu } from "../lib/book.mjs";
 
 export default async (req) => {
   const s = store("recipes");
 
   if (req.method === "GET") {
     const book = await loadBook(s);
-    return json({ recipes: book.recipes });
+    return json({ recipes: book.recipes, menus: book.menus });
   }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -29,11 +29,19 @@ export default async (req) => {
     } else r.log = r.log.filter((n) => n.id !== body.noteId);
   } else if (body.action === "delete") {
     book.recipes = book.recipes.filter((x) => x.id !== body.id);
+  } else if (body.action === "save-menu") {
+    const m = cleanMenu(body.menu);
+    if (!m) return json({ error: "Give the menu a name first." }, 400);
+    const i = book.menus.findIndex((x) => x.id === m.id);
+    if (i >= 0) { m.createdAt = book.menus[i].createdAt; book.menus[i] = m; } else book.menus.push(m);
+    book.menus = book.menus.slice(-300);
+  } else if (body.action === "delete-menu") {
+    book.menus = book.menus.filter((x) => x.id !== body.id);
   } else {
     return json({ error: "Unknown action" }, 400);
   }
   await s.setJSON("book", book);
-  return json({ ok: true, recipes: book.recipes });
+  return json({ ok: true, recipes: book.recipes, menus: book.menus });
 };
 
 export const config = { path: "/api/recipes" };

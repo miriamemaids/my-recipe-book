@@ -165,6 +165,51 @@ textarea.in{min-height:150px;resize:vertical;line-height:1.5}
 .notes-list audio{width:100%;max-width:420px;height:40px;margin-top:8px}
 .ndel{border:0;background:none;color:var(--soft);min-height:36px;padding:0 6px}
 .badge{position:absolute;left:8px;top:8px;z-index:1;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}
+/* holiday menus */
+.band .wrap{row-gap:14px}
+.tabs{flex-basis:100%;display:flex;gap:6px;margin-bottom:-22px}
+.tabs a{color:#fff;text-decoration:none;font-weight:700;padding:10px 16px 12px;border-radius:12px 12px 0 0;opacity:.85;min-height:44px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--tomato);opacity:1}
+.mh{font-size:26px;flex:1}
+.hgroup{padding:18px 0 4px}
+.hgroup h2{font-size:22px;margin-bottom:10px}
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.mc{position:relative;border:1px solid var(--line);border-left:5px solid var(--tomato);border-radius:14px;background:var(--card);padding:14px 16px}
+.mc h3{font-size:19px;margin-bottom:4px}
+.mc .dishes{font-size:14px;color:var(--soft);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mc .st{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-top:8px;background:var(--tint);color:var(--soft)}
+.mc .st.done{background:var(--basil);color:#fff}
+.course{font-family:"Young Serif",serif;font-size:18px;margin:18px 0 4px;color:var(--tomato)}
+.dish{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line)}
+.dish>div:first-child{flex:1}
+.dish .dn{font-weight:600}
+.dish .dn a{color:inherit}
+.dish .dm{font-size:14px;color:var(--soft)}
+.dish .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.dish .ib svg{width:18px;height:18px}
+.dbtns{display:flex;gap:6px}
+.fu{background:var(--tint);border-radius:14px;padding:14px;margin:10px 0}
+.fu h3{font-size:18px;margin-bottom:8px}
+.fu .nums{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fu .nums label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.fu .nums input{width:96px}
+.fu .left{font-size:14px;color:var(--soft);padding-bottom:12px}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.vrow .chip[aria-pressed=true][data-v=hit]{background:var(--basil);border-color:var(--basil);color:#fff}
+.vrow .chip[aria-pressed=true][data-v=ok]{background:#b07a10;border-color:#b07a10;color:#fff}
+.vrow .chip[aria-pressed=true][data-v=miss]{background:#555;border-color:#555;color:#fff}
+.vtag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;margin-left:6px;vertical-align:2px}
+.vtag.hit{background:var(--basil)}.vtag.ok{background:#b07a10}.vtag.miss{background:#555}
+.pick{max-height:240px;overflow:auto;margin:10px 0;border:1px solid var(--line);border-radius:12px}
+.pick button{display:flex;width:100%;text-align:left;justify-content:space-between;gap:10px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--card);min-height:48px}
+.pick button:last-child{border-bottom:0}
+.pick button[aria-pressed=true]{background:var(--basil);color:#fff}
+.pick .sub{font-size:13px;opacity:.75}
+.pick .ph{font-size:13px;font-weight:700;padding:8px 14px 4px;color:var(--soft);background:var(--tint)}
+.onmenus{margin-top:22px}
+.onmenus a{display:block;padding:8px 0;border-bottom:1px dashed var(--line);color:inherit;text-decoration:none}
+.onmenus a b{color:var(--tomato)}
+@media print{.tabs,#menuView .acts,#menuView .back,.dbtns,#fuSave{display:none!important}}
 [hidden]{display:none!important}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.band .btn span{display:none}.acts .btn{padding:10px 13px}}
 @media print{.band,.tools,.acts,.scaler,.back,.fav,.toast{display:none!important}body{background:#fff;color:#000}.ingcard{background:none;padding:0}.cols{grid-template-columns:1fr 1.4fr}}
@@ -175,7 +220,46 @@ textarea.in{min-height:150px;resize:vertical;line-height:1.5}
   <div><h1>My Recipe Book</h1><p id="count">Opening your recipes…</p></div>
   <div class="hbtns">
   </div>
+  <nav class="tabs" aria-label="Sections"><a href="#" id="tabR">Recipes</a><a href="#menus" id="tabM">Holiday menus</a></nav>
 </div></header>
+
+<div id="menus" hidden>
+  <div class="tools"><div class="wrap">
+    <div class="srow"><h2 class="mh">Holiday menus</h2><button class="btn primary addb" id="newMenuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>New<span class="long">&nbsp;menu</span></button></div>
+    <div class="chips"><div class="crow" id="mchips"></div></div>
+  </div></div>
+  <main class="wrap"><div id="mlist"></div></main>
+</div>
+
+<main id="menuView" class="wrap" hidden></main>
+
+<dialog id="menuDlg"><form id="menuForm" method="dialog"><div class="dh"><h2 id="menuH">New menu</h2><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="db">
+  <label class="f">Holiday</label>
+  <div class="tagrow" id="hChips"></div>
+  <input class="in" id="mHoliday" placeholder="Or type one, e.g. Sheva Brachos">
+  <label class="f" for="mTitle">Menu name</label><input class="in" id="mTitle" required placeholder="Chanukah 2026">
+  <div class="row">
+    <div><label class="f" for="mDate">Date</label><input class="in" id="mDate" type="date"></div>
+    <div><label class="f" for="mGuests">How many people</label><input class="in" id="mGuests" type="number" min="1" step="1" inputmode="numeric" placeholder="12"></div>
+  </div>
+  <label class="f" for="mNotes">Reminders</label><textarea class="in" id="mNotes" style="min-height:70px" placeholder="e.g. Buy oil early. Aunt Rivky is bringing salad."></textarea>
+  <p class="err" id="menuErr" hidden></p>
+  <div class="foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" id="menuSave">Save menu</button></div>
+</div></form></dialog>
+
+<dialog id="dishDlg"><form id="dishForm" method="dialog"><div class="dh"><h2 id="dishH">Add a dish</h2><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="db">
+  <input class="search" id="dQ" type="search" placeholder="Search your recipes" autocomplete="off">
+  <div class="pick" id="dPick"></div>
+  <label class="f" for="dName">Not in the book? Type the dish</label>
+  <input class="in" id="dName" placeholder="e.g. Store-bought sufganiyot, Fruit platter">
+  <label class="f">Course</label>
+  <div class="tagrow" id="dCourse"></div>
+  <label class="f" for="dPlanned">Portions to make</label>
+  <div class="srow"><input class="in" id="dPlanned" type="number" min="0.5" step="any" inputmode="decimal" style="max-width:120px"><span id="dUnit" class="meta">servings</span></div>
+  <p class="hint" id="dScale"></p>
+  <p class="err" id="dishErr" hidden></p>
+  <div class="foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" id="dishSave">Add to menu</button></div>
+</div></form></dialog>
 
 <div id="home">
   <div class="tools"><div class="wrap">
@@ -280,7 +364,7 @@ async function api(path, body) {
 async function load() {
   try {
     const d = await api("/api/recipes");
-    recipes = d.recipes || [];
+    recipes = d.recipes || []; menus = d.menus || [];
     paintLock(); route();
   } catch {
     $("count").textContent = "Couldn't load recipes.";
@@ -420,7 +504,7 @@ function paintView(r) {
   const src = /^https?:\/\//.test(r.source || "") ? r.source : "";
   const multOn = (v) => Math.abs(m - v) < 1e-9;
   $("view").innerHTML = `
-    <button class="btn back" id="backBtn">‹ All recipes</button>
+    <button class="btn back" id="backBtn">${fromMenu && menus.some((x) => x.id === fromMenu) ? "‹ Back to menu" : "‹ All recipes"}</button>
     ${r.photo ? `<div class="hero"><img src="${esc(r.photo)}" alt=""></div>` : ""}
     <h1 class="rtitle">${esc(r.title)}</h1>
     <div class="meta">${esc(r.category)} · ${esc({ meat: "Meat", dairy: "Dairy", pareve: "Pareve" }[kind(r)])}${r.time ? " · " + esc(r.time) : ""}</div>
@@ -446,6 +530,7 @@ function paintView(r) {
         : `<li><label><input type="checkbox" data-i="${i}" ${ch.i.has(i) ? "checked" : ""}><span class="${ch.i.has(i) ? "done" : ""}">${x.amount ? `<b>${esc(x.amount)}</b> ` : ""}${esc(x.rest)}${x.pack ? ` <span class="pack">(${esc(x.pack)})</span>` : ""}</span></label></li>`).join("")}</ul></section>
       <section><h2>Directions</h2><ol class="steps">${lines(r.steps).map((s, i) => isSec(s) ? `<li class="ssec">${esc(s.replace(/:$/, ""))}</li>` : `<li data-s="${i}" class="${ch.s.has(i) ? "done" : ""}"><div><span>${esc(s)}</span>${uses[i].length ? `<div class="uses">${uses[i].map((u) => `<span class="use"><b>${esc(u.amount)}</b> ${esc(u.label)}${u.pack ? ` (${esc(u.pack)})` : ""}</span>`).join("")}</div>` : ""}</div></li>`).join("")}</ol>
         ${r.notes ? `<div class="notes"><b>Notes</b><br>${esc(r.notes)}</div>` : ""}
+        ${onMenusHtml(r)}
         <section class="log" id="log">
           <h2>Our notes</h2>
           <p class="hint">How did it go? Pick a label, type, or record a voice note.</p>
@@ -467,7 +552,7 @@ function paintView(r) {
       </section>
     </div>`;
   const setM = (v) => { mults[r.id] = Math.max(0.05, Math.min(50, v)); paintView(r); };
-  $("backBtn").onclick = () => { location.hash = ""; };
+  $("backBtn").onclick = () => { location.hash = fromMenu && menus.some((x) => x.id === fromMenu) ? "menu-" + fromMenu : ""; };
   $("view").querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => setM(+b.dataset.m)));
   const step = r.servings >= 4 ? 1 : 0.5;
   $("sMinus").onclick = () => { const next = Math.max(step, Math.round((serv - step) / step) * step); setM(next / r.servings); };
@@ -562,17 +647,262 @@ async function toggleWake() {
   route();
 }
 
+/* ---------- holiday menus ---------- */
+const HOLIDAYS = ["Rosh Hashanah", "Yom Kippur", "Sukkos", "Simchas Torah", "Chanukah", "Purim", "Pesach", "Shavuos", "Shabbos", "Thanksgiving"];
+const COURSES = ["Appetizer", "Fish", "Soup", "Salad", "Main", "Side", "Dessert", "Drinks"];
+const VERD = [["hit", "Hit"], ["ok", "It was OK"], ["miss", "Skip next time"]];
+const VNAME = Object.fromEntries(VERD);
+// Which recipes to suggest first for each holiday (uses the same quick filters as the recipe page).
+const HOLI_SMART = { chanukah: "chanukah", hanukkah: "chanukah", pesach: "passover", passover: "passover", shabbos: "shabbos", "rosh hashanah": "shabbos", sukkos: "shabbos", shavuos: "shabbos" };
+let menus = [], mfilter = "", menuEdit = null, dishCtx = null, fromMenu = "";
+const takeBook = (d) => { if (d.recipes) recipes = d.recipes; if (d.menus) menus = d.menus; };
+const rById = (id) => recipes.find((r) => r.id === id);
+const dishName = (d) => (d.recipeId && rById(d.recipeId)?.title) || d.name || "Dish";
+const dishUnit = (d) => (d.recipeId && rById(d.recipeId)?.yieldLabel) || "servings";
+const fmtDate = (s) => (s ? new Date(s + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : "");
+const menuDone = (m) => m.dishes.some((d) => d.verdict || d.used != null) || m.good || m.bad;
+const byDate = (a, b) => (b.date || "").localeCompare(a.date || "") || b.createdAt - a.createdAt;
+const saveMenuApi = async (m) => { const d = await api("/api/recipes", { action: "save-menu", menu: m }); takeBook(d); return menus.find((x) => x.id === m.id); };
+
+function paintMenus() {
+  const hols = [...new Set(menus.map((m) => m.holiday))].sort((a, b) => a.localeCompare(b));
+  if (mfilter && !hols.includes(mfilter)) mfilter = "";
+  $("mchips").innerHTML = hols.length > 1 ? [["", "All"], ...hols.map((h) => [h, h])].map(([v, l]) => `<button class="chip" data-h="${esc(v)}" aria-pressed="${mfilter === v}">${esc(l)}</button>`).join("") : "";
+  const list = menus.filter((m) => !mfilter || m.holiday === mfilter);
+  const groups = {};
+  for (const m of [...list].sort(byDate)) (groups[m.holiday] ||= []).push(m);
+  const order = Object.keys(groups).sort((a, b) => groups[b][0].date.localeCompare(groups[a][0].date) || a.localeCompare(b));
+  $("mlist").innerHTML = !menus.length
+    ? `<div class="empty"><h2>No menus yet</h2><p>Plan a holiday meal from your recipes. Afterwards, write down how many portions you used and what was a hit, so next year is easier.</p><button class="btn primary" id="emptyNew">Plan a menu</button></div>`
+    : order.map((h) => `<section class="hgroup"><h2>${esc(h)}</h2><div class="mcards">${groups[h].map((m) => `<article class="mc">
+        <h3>${esc(m.title)}</h3>
+        <div class="meta">${[fmtDate(m.date), m.guests ? fmtN(m.guests) + " people" : "", m.dishes.length + (m.dishes.length === 1 ? " dish" : " dishes")].filter(Boolean).map(esc).join(" · ")}</div>
+        ${m.dishes.length ? `<div class="dishes">${esc(m.dishes.map(dishName).join(", "))}</div>` : ""}
+        <span class="st ${menuDone(m) ? "done" : ""}">${menuDone(m) ? "Notes saved" : "Planning"}</span>
+        <a class="cardlink" href="#menu-${esc(m.id)}" aria-label="${esc(m.title)}"></a>
+      </article>`).join("")}</div></section>`).join("");
+  if ($("emptyNew")) $("emptyNew").onclick = () => openMenuDlg(null);
+}
+$("mchips").onclick = (e) => { const b = e.target.closest("[data-h]"); if (!b) return; mfilter = mfilter === b.dataset.h ? "" : b.dataset.h; paintMenus(); };
+$("newMenuBtn").onclick = () => openMenuDlg(null);
+
+/* new menu / edit details */
+let titleTouched = false;
+function autoTitle() {
+  if (titleTouched) return;
+  const h = $("mHoliday").value.trim(), y = ($("mDate").value || "").slice(0, 4) || String(new Date().getFullYear());
+  $("mTitle").value = h ? h + " " + y : "";
+}
+function paintHChips() { const v = $("mHoliday").value.trim().toLowerCase(); $("hChips").innerHTML = HOLIDAYS.map((h) => `<button type="button" class="chip" data-hol="${esc(h)}" aria-pressed="${h.toLowerCase() === v}">${esc(h)}</button>`).join(""); }
+$("hChips").onclick = (e) => { const b = e.target.closest("[data-hol]"); if (!b) return; $("mHoliday").value = b.dataset.hol; paintHChips(); autoTitle(); };
+$("mHoliday").oninput = () => { paintHChips(); autoTitle(); };
+$("mDate").onchange = autoTitle;
+$("mTitle").oninput = () => (titleTouched = !!$("mTitle").value.trim());
+function openMenuDlg(m, copyFrom) {
+  menuEdit = m; const d = m || copyFrom || {};
+  $("menuH").textContent = m ? "Menu details" : copyFrom ? "Plan it again" : "New menu";
+  $("mHoliday").value = d.holiday || ""; $("mDate").value = m ? d.date || "" : ""; $("mGuests").value = d.guests || "";
+  $("mNotes").value = m ? d.notes || "" : copyFrom ? [copyFrom.next && "From " + copyFrom.title + ": " + copyFrom.next, copyFrom.notes].filter(Boolean).join("\n") : "";
+  titleTouched = !!m; $("mTitle").value = m ? d.title : ""; if (!m) autoTitle();
+  $("menuDlg").dataset.copy = copyFrom ? copyFrom.id : "";
+  paintHChips(); $("menuErr").hidden = true; $("menuSave").disabled = false;
+  $("menuDlg").showModal();
+}
+$("menuForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const title = $("mTitle").value.trim(); if (!title) return;
+  $("menuSave").disabled = true;
+  const src = menus.find((x) => x.id === $("menuDlg").dataset.copy);
+  // Plan it again: same dishes, portions set to what you actually used last time.
+  const dishes = menuEdit ? menuEdit.dishes : src ? src.dishes.map((d) => ({ id: newId(), recipeId: d.recipeId, name: d.name, course: d.course, planned: d.used > 0 ? d.used : d.made > 0 ? d.made : d.planned, made: null, used: null, verdict: "", note: "", last: d.verdict || d.note || d.used != null ? "Last time: " + [VNAME[d.verdict], d.used != null && d.made ? fmtN(d.used) + " of " + fmtN(d.made) + " used" : "", d.note].filter(Boolean).join(" · ") : "" })) : [];
+  const m = { ...(menuEdit || {}), id: menuEdit?.id || newId(), title, holiday: $("mHoliday").value.trim() || "Other", date: $("mDate").value, guests: +$("mGuests").value || 0, notes: $("mNotes").value.trim(), dishes, createdAt: menuEdit?.createdAt };
+  if (!menuEdit) Object.assign(m, { good: "", bad: "", next: "" });
+  try { await saveMenuApi(m); $("menuDlg").close(); if (location.hash === "#menu-" + m.id) route(); else location.hash = "menu-" + m.id; toast(menuEdit ? "Saved." : src ? "Planned again, with last time's notes." : "Menu created. Now add dishes."); }
+  catch (err) { $("menuErr").textContent = err.message; $("menuErr").hidden = false; $("menuSave").disabled = false; }
+};
+
+/* add / edit a dish */
+function openDish(m, dish) {
+  dishCtx = { m, dish, recipeId: dish?.recipeId || "", course: dish?.course || "" };
+  $("dishH").textContent = dish ? "Edit dish" : "Add a dish"; $("dishSave").textContent = dish ? "Save" : "Add to menu";
+  $("dQ").value = ""; $("dName").value = dish && !dish.recipeId ? dish.name : "";
+  $("dPlanned").value = dish?.planned || ""; $("dishErr").hidden = true;
+  paintPick(); paintCourse(); dishScale(true);
+  $("dishDlg").showModal();
+}
+function paintPick() {
+  const q = $("dQ").value.toLowerCase().trim();
+  const sk = HOLI_SMART[dishCtx.m.holiday.toLowerCase()], smart = sk && SMART.find((x) => x[0] === sk);
+  const match = recipes.filter((r) => !q || [r.title, r.category, (r.tags || []).join(" ")].join(" ").toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title));
+  const sug = smart && !q ? match.filter(smart[2]) : [];
+  const rest = match.filter((r) => !sug.includes(r));
+  const btn = (r) => `<button type="button" data-rid="${esc(r.id)}" aria-pressed="${dishCtx.recipeId === r.id}"><span>${esc(r.title)}</span><span class="sub">${esc(r.category)} · ${esc({ meat: "Meat", dairy: "Dairy", pareve: "Pareve" }[kind(r)])}</span></button>`;
+  $("dPick").innerHTML = (sug.length ? `<div class="ph">Good for ${esc(dishCtx.m.holiday)}</div>${sug.map(btn).join("")}${rest.length ? '<div class="ph">All recipes</div>' : ""}` : "") + rest.map(btn).join("") || '<div class="ph">No recipes match. Type the dish below instead.</div>';
+}
+function paintCourse() { $("dCourse").innerHTML = COURSES.map((c) => `<button type="button" class="chip" data-co="${c}" aria-pressed="${dishCtx.course === c}">${c}</button>`).join(""); }
+// Shows how much of the recipe that is, e.g. "That's 1½× the recipe."
+function dishScale(fill) {
+  const r = rById(dishCtx.recipeId);
+  if (fill && !$("dPlanned").value) $("dPlanned").value = r ? (dishCtx.m.guests && /serving|portion|people/i.test(r.yieldLabel || "servings") ? dishCtx.m.guests : r.servings) : dishCtx.m.guests || "";
+  $("dUnit").textContent = r ? r.yieldLabel || "servings" : "servings";
+  const p = +$("dPlanned").value;
+  $("dScale").textContent = r && p > 0 ? (Math.abs(p / r.servings - 1) < 1e-9 ? "That's the recipe as written." : "That's " + fmtN(Math.round((p / r.servings) * 100) / 100) + "× the recipe (it makes " + fmtN(r.servings) + ").") : "";
+}
+$("dQ").oninput = paintPick;
+$("dPick").onclick = (e) => { const b = e.target.closest("[data-rid]"); if (!b) return; const same = dishCtx.recipeId === b.dataset.rid; dishCtx.recipeId = same ? "" : b.dataset.rid; if (!same) { $("dName").value = ""; $("dPlanned").value = ""; const r = rById(dishCtx.recipeId); if (!dishCtx.course && r) dishCtx.course = guessCourse(r); paintCourse(); } paintPick(); dishScale(true); };
+$("dName").oninput = () => { if ($("dName").value.trim() && dishCtx.recipeId) { dishCtx.recipeId = ""; paintPick(); dishScale(); } };
+$("dCourse").onclick = (e) => { const b = e.target.closest("[data-co]"); if (!b) return; dishCtx.course = dishCtx.course === b.dataset.co ? "" : b.dataset.co; paintCourse(); };
+$("dPlanned").oninput = () => dishScale();
+function guessCourse(r) {
+  const t = (r.category + " " + (r.tags || []).join(" ") + " " + r.title).toLowerCase();
+  return /dessert|cake|cookie|sufgan|donut|pie|kugel.*sweet|brownie/.test(t) ? "Dessert" : /soup/.test(t) ? "Soup" : /salad/.test(t) ? "Salad" : /fish|salmon|gefilte/.test(t) ? "Fish" : /side|latke|kugel|potato|rice|vegetable/.test(t) ? "Side" : /main|chicken|beef|brisket|meat/.test(t) ? "Main" : /drink/.test(t) ? "Drinks" : "";
+}
+$("dishForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const name = $("dName").value.trim();
+  if (!dishCtx.recipeId && !name) { $("dishErr").textContent = "Pick a recipe or type the dish."; $("dishErr").hidden = false; return; }
+  const m = structuredClone(menus.find((x) => x.id === dishCtx.m.id));
+  const nd = { ...(dishCtx.dish || { id: newId(), made: null, used: null, verdict: "", note: "" }), recipeId: dishCtx.recipeId, name: dishCtx.recipeId ? "" : name, course: dishCtx.course, planned: +$("dPlanned").value || 0 };
+  const i = m.dishes.findIndex((d) => d.id === nd.id);
+  if (i >= 0) m.dishes[i] = nd; else m.dishes.push(nd);
+  $("dishSave").disabled = true;
+  try { readFollowUp(m); await saveMenuApi(m); $("dishDlg").close(); const y = scrollY; route(); scrollTo(0, y); toast(i >= 0 ? "Saved." : "Added " + dishName(nd) + "."); }
+  catch (err) { $("dishErr").textContent = err.message; $("dishErr").hidden = false; }
+  $("dishSave").disabled = false;
+};
+
+/* the menu page */
+const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function grouped(m) {
+  const g = {};
+  m.dishes.forEach((d) => (g[d.course || ""] ||= []).push(d));
+  return [...COURSES, ""].filter((c) => g[c]).map((c) => [c || (Object.keys(g).length > 1 ? "Other" : ""), g[c]]);
+}
+function paintMenu(m) {
+  const kinds = new Set(m.dishes.map((d) => rById(d.recipeId)).filter(Boolean).map(kind));
+  $("menuView").innerHTML = `
+    <button class="btn back" id="mBack">‹ All menus</button>
+    <h1 class="rtitle">${esc(m.title)}</h1>
+    <div class="meta">${[m.holiday, fmtDate(m.date), m.guests ? fmtN(m.guests) + " people" : ""].filter(Boolean).map(esc).join(" · ")}</div>
+    <div class="acts">
+      <button class="btn" id="mEdit">${ICON.edit}Details</button>
+      <button class="btn" id="mCopy">${ICON.copy}Copy menu</button>
+      <button class="btn" id="mAgain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>Plan it again</button>
+      <button class="btn" id="mPrint">${ICON.print}Print</button>
+      <button class="btn" id="mDel">${ICON.trash}Delete</button>
+    </div>
+    ${m.notes ? `<div class="notes" style="margin-top:0"><b>Reminders</b><br>${esc(m.notes)}</div>` : ""}
+    ${kinds.has("meat") && kinds.has("dairy") ? `<div class="warn">Heads up: this menu has both meat and dairy dishes.</div>` : ""}
+    <section class="log" style="margin-top:18px">
+      <h2>The menu</h2>
+      ${m.dishes.length ? "" : '<p class="hint">Add the dishes you\'re making. Pick from your recipes or type anything else, like store-bought items.</p>'}
+      ${grouped(m).map(([c, ds]) => `${c ? `<div class="course">${esc(c)}</div>` : ""}${ds.map((d) => { const r = rById(d.recipeId); return `<div class="dish">
+        <div><div class="dn">${r ? `<a href="#recipe-${esc(r.id)}" data-open="${esc(d.id)}">${esc(r.title)}</a>` : esc(dishName(d))}</div>
+        <div class="dm">${d.planned ? esc(fmtN(d.planned) + " " + dishUnit(d)) : ""}${r && d.planned && Math.abs(d.planned / r.servings - 1) > 1e-9 ? " · " + esc(fmtN(Math.round((d.planned / r.servings) * 100) / 100)) + "× recipe" : ""}${d.recipeId && !r ? "Recipe was deleted" : ""}</div>${d.last ? `<div class="dm"><i>${esc(d.last)}</i></div>` : ""}</div>
+        <div class="dbtns"><button class="ib" data-edish="${esc(d.id)}" aria-label="Edit dish">${ICON.edit}</button><button class="ib" data-xdish="${esc(d.id)}" aria-label="Remove dish">${ICON_X}</button></div>
+      </div>`; }).join("")}`).join("")}
+      <div class="foot" style="justify-content:flex-start"><button class="btn primary" id="mAddDish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>Add dish</button></div>
+    </section>
+    ${m.dishes.length ? `<section class="log" id="after">
+      <h2>After the meal</h2>
+      <p class="hint">How many portions you made and used, and what people thought. It all comes back when you plan this holiday again.</p>
+      ${grouped(m).flatMap(([, ds]) => ds).map((d) => `<div class="fu" data-fu="${esc(d.id)}">
+        <h3>${esc(dishName(d))}</h3>
+        <div class="nums">
+          <label>Made<input class="in" type="number" min="0" step="any" inputmode="decimal" data-k="made" value="${d.made ?? (d.planned || "")}"></label>
+          <label>Used<input class="in" type="number" min="0" step="any" inputmode="decimal" data-k="used" value="${d.used ?? ""}" placeholder="?"></label>
+          <span class="left" data-left>${leftText(d)}</span>
+        </div>
+        <div class="vrow">${VERD.map(([k, l]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${d.verdict === k}">${l}</button>`).join("")}</div>
+        <input class="in" data-k="note" value="${esc(d.note)}" placeholder="What was good or not? e.g. too sweet, ran out fast">
+      </div>`).join("")}
+      <label class="f" for="fGood">What was good</label><textarea class="in" id="fGood" style="min-height:80px" placeholder="e.g. Everyone loved the jelly donuts. Frying in batches worked.">${esc(m.good)}</textarea>
+      <label class="f" for="fBad">What wasn't</label><textarea class="in" id="fBad" style="min-height:80px" placeholder="e.g. Way too much soup. Latkes got soggy in the warming drawer.">${esc(m.bad)}</textarea>
+      <label class="f" for="fNext">Next time</label><textarea class="in" id="fNext" style="min-height:80px" placeholder="e.g. Half the soup. Start dough the night before.">${esc(m.next)}</textarea>
+      <div class="foot" style="justify-content:flex-start"><button class="btn primary" id="fuSave">Save notes</button></div>
+    </section>` : ""}`;
+  const fresh = () => menus.find((x) => x.id === m.id);
+  $("mBack").onclick = () => { location.hash = "menus"; };
+  $("mEdit").onclick = () => openMenuDlg(fresh());
+  $("mAgain").onclick = () => openMenuDlg(null, fresh());
+  $("mCopy").onclick = () => copyText(menuText(fresh()));
+  $("mPrint").onclick = () => window.print();
+  $("mDel").onclick = async () => {
+    const old = fresh();
+    try { takeBook(await api("/api/recipes", { action: "delete-menu", id: m.id })); location.hash = "menus"; toast("Deleted “" + old.title + "”", async () => { try { await saveMenuApi(old); route(); toast("Restored."); } catch (e) { toast(e.message); } }); }
+    catch (e) { toast(e.message); }
+  };
+  $("mAddDish").onclick = () => openDish(fresh());
+  $("menuView").querySelectorAll("[data-edish]").forEach((b) => (b.onclick = () => { const f = fresh(); openDish(f, f.dishes.find((d) => d.id === b.dataset.edish)); }));
+  $("menuView").querySelectorAll("[data-xdish]").forEach((b) => (b.onclick = async () => {
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.style.background = "var(--tomato)"; b.style.color = "#fff"; b.setAttribute("aria-label", "Tap again to remove"); toast("Tap × again to remove it."); setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.style.background = b.style.color = ""; } }, 4000); return; }
+    const mm = structuredClone(fresh()); readFollowUp(mm); mm.dishes = mm.dishes.filter((d) => d.id !== b.dataset.xdish);
+    try { await saveMenuApi(mm); const y = scrollY; route(); scrollTo(0, y); } catch (e) { toast(e.message); }
+  }));
+  // Opening a recipe from the menu sets it to the menu's amount.
+  $("menuView").querySelectorAll("[data-open]").forEach((a) => (a.onclick = () => { const d = fresh().dishes.find((x) => x.id === a.dataset.open), r = rById(d?.recipeId); if (r && d.planned) mults[r.id] = d.planned / r.servings; fromMenu = m.id; }));
+  $("menuView").querySelectorAll("[data-fu]").forEach((box) => {
+    box.querySelectorAll("[data-v]").forEach((c) => (c.onclick = () => { const on = c.getAttribute("aria-pressed") === "true"; box.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-pressed", "false")); c.setAttribute("aria-pressed", String(!on)); }));
+    box.querySelectorAll("input[type=number]").forEach((inp) => (inp.oninput = () => { box.querySelector("[data-left]").textContent = leftText({ made: box.querySelector("[data-k=made]").value, used: box.querySelector("[data-k=used]").value, ...unitOf(box.dataset.fu) }); }));
+  });
+  const unitOf = (id) => { const d = fresh().dishes.find((x) => x.id === id); return { unit: d ? dishUnit(d) : "" }; };
+  if ($("fuSave")) $("fuSave").onclick = async () => {
+    const mm = structuredClone(fresh()); readFollowUp(mm);
+    $("fuSave").disabled = true;
+    try { await saveMenuApi(mm); toast("Notes saved."); } catch (e) { toast(e.message); }
+    if ($("fuSave")) $("fuSave").disabled = false;
+  };
+}
+function leftText(d) {
+  const made = d.made === "" || d.made == null ? null : +d.made, used = d.used === "" || d.used == null ? null : +d.used;
+  const unit = d.unit ?? (d.id ? dishUnit(d) : "");
+  if (made == null || used == null || !(made > 0)) return "";
+  if (used > made) return "Used more than made?";
+  return made - used ? fmtN(made - used) + " " + unit + " left over" : "All gone!";
+}
+// Copy whatever is typed in "After the meal" into the menu, so nothing typed is lost.
+function readFollowUp(m) {
+  if (!$("after") || location.hash !== "#menu-" + m.id) return;
+  $("menuView").querySelectorAll("[data-fu]").forEach((box) => {
+    const d = m.dishes.find((x) => x.id === box.dataset.fu); if (!d) return;
+    const v = (k) => box.querySelector(`[data-k=${k}]`).value;
+    d.made = v("made") === "" ? null : +v("made"); d.used = v("used") === "" ? null : +v("used"); d.note = v("note").trim();
+    d.verdict = box.querySelector('[data-v][aria-pressed="true"]')?.dataset.v || "";
+  });
+  m.good = $("fGood").value.trim(); m.bad = $("fBad").value.trim(); m.next = $("fNext").value.trim();
+}
+function menuText(m) {
+  const body = grouped(m).map(([c, ds]) => (c ? c.toUpperCase() + "\n" : "") + ds.map((d) => "• " + dishName(d) + (d.planned ? " (" + fmtN(d.planned) + " " + dishUnit(d) + ")" : "")).join("\n")).join("\n\n");
+  return `${m.title}\n${[fmtDate(m.date), m.guests ? fmtN(m.guests) + " people" : ""].filter(Boolean).join(" · ")}\n\n${body}${m.notes ? "\n\nREMINDERS\n" + m.notes : ""}`;
+}
+// On a recipe page: every menu it was on, and how it went.
+function onMenusHtml(r) {
+  const hits = menus.filter((m) => m.dishes.some((d) => d.recipeId === r.id)).sort(byDate);
+  if (!hits.length) return "";
+  return `<section class="onmenus"><h2>On your menus</h2>${hits.map((m) => { const d = m.dishes.find((x) => x.recipeId === r.id); return `<a href="#menu-${esc(m.id)}"><b>${esc(m.title)}</b>${d.verdict ? `<span class="vtag ${esc(d.verdict)}">${esc(VNAME[d.verdict])}</span>` : ""}<div class="meta">${[d.made != null && d.used != null ? "Used " + fmtN(d.used) + " of " + fmtN(d.made) + " " + (r.yieldLabel || "servings") : d.planned ? "Planned " + fmtN(d.planned) + " " + (r.yieldLabel || "servings") : "", d.note].filter(Boolean).map(esc).join(" · ")}</div></a>`; }).join("")}</section>`;
+}
+
 /* ---------- routing ---------- */
 function route() {
-  const id = (location.hash.match(/^#recipe-([a-z0-9-]+)$/) || [])[1];
+  const h = location.hash;
+  const id = (h.match(/^#recipe-([a-z0-9-]+)$/) || [])[1];
   const r = id && recipes.find((x) => x.id === id);
-  $("home").hidden = !!r; $("view").hidden = !r;
+  const mid = (h.match(/^#menu-([a-z0-9-]+)$/) || [])[1];
+  const m = mid && menus.find((x) => x.id === mid);
+  const list = !r && !m && h === "#menus";
+  $("home").hidden = !!(r || m || list); $("view").hidden = !r; $("menus").hidden = !list; $("menuView").hidden = !m;
+  $("tabR").toggleAttribute("aria-current", false); $("tabM").toggleAttribute("aria-current", false);
+  (m || list || (r && fromMenu) ? $("tabM") : $("tabR")).setAttribute("aria-current", "page");
   if (r) { paintView(r); document.title = r.title + " · My Recipe Book"; }
-  else { paintHome(); document.title = "My Recipe Book"; }
+  else if (m) { fromMenu = ""; paintMenu(m); document.title = m.title + " · My Recipe Book"; }
+  else if (list) { fromMenu = ""; paintMenus(); document.title = "Holiday menus · My Recipe Book"; }
+  else { fromMenu = ""; paintHome(); document.title = "My Recipe Book"; }
+  if ($("home").hidden) $("count").textContent = menus.length + (menus.length === 1 ? " menu" : " menus") + " · " + recipes.length + (recipes.length === 1 ? " recipe" : " recipes");
   paintLock();
 }
 let lastHash = location.hash;
-window.addEventListener("hashchange", () => { const toView = location.hash.startsWith("#recipe-"); route(); if (toView || lastHash.startsWith("#recipe-")) window.scrollTo(0, 0); lastHash = location.hash; });
+const isPage = (h) => /^#(recipe|menu)-/.test(h) || h === "#menus";
+window.addEventListener("hashchange", () => { const toView = isPage(location.hash); route(); if (toView || isPage(lastHash)) window.scrollTo(0, 0); lastHash = location.hash; });
 
 function paintLock() {}
 
