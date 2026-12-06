@@ -336,6 +336,7 @@ const ICON = {
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
   heartF: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>',
+  sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
@@ -513,6 +514,7 @@ function paintView(r) {
     <div class="acts">
       <button class="btn" data-fav="${esc(r.id)}">${favs.has(r.id) ? ICON.heartF + "Saved" : ICON.heart + "Save"}</button>
       <button class="btn" id="shareBtn">${ICON.share}Share</button>
+      <button class="btn" id="smsBtn">${ICON.sms}Send as text</button>
       <button class="btn" id="copyBtn">${ICON.copy}Copy text</button>
       <button class="btn" id="printBtn">${ICON.print}Print</button>
       ${"wakeLock" in navigator ? `<button class="btn" id="wakeBtn" aria-pressed="${!!wake}">${ICON.sun}${wake ? "Screen stays on" : "Keep screen on"}</button>` : ""}
@@ -563,6 +565,7 @@ function paintView(r) {
   wireNotes(r);
   $("view").querySelectorAll("[data-tagq]").forEach((b) => (b.onclick = () => { filter = { q: b.dataset.tagq, cat: "", fav: false, kind: "" }; $("q").value = b.dataset.tagq; location.hash = ""; }));
   $("shareBtn").onclick = () => shareRecipe(r);
+  $("smsBtn").onclick = () => textRecipe(r);
   $("copyBtn").onclick = () => copyText(recipeText(r));
   $("printBtn").onclick = () => window.print();
   if ($("wakeBtn")) $("wakeBtn").onclick = toggleWake;
@@ -624,11 +627,18 @@ function wireNotes(r) {
   }));
 }
 
-function recipeText(r) {
+function recipeText(r, noLink) {
   const m = curMult(r);
   const ing = scaledIngredients(r, m).map((x) => (x.header ? "\n" + x.header + ":" : "• " + (x.amount ? x.amount + " " : "") + x.rest + (x.pack ? " (" + x.pack + ")" : ""))).join("\n");
   let k = 0; const st = lines(r.steps).map((s) => (isSec(s) ? "\n" + s : ++k + ". " + s)).join("\n");
-  return `${r.title}\nMakes ${fmtN(r.servings * m)} ${r.yieldLabel || "servings"}${m !== 1 ? ` (${fmtN(m)}× the original)` : ""}${r.time ? " · " + r.time : ""}\n\nINGREDIENTS\n${ing}\n\nDIRECTIONS\n${st}${r.notes ? "\n\nNOTES\n" + r.notes : ""}${r.credit ? "\n\n" + r.credit + (r.source ? " – " + r.source : "") : ""}\n\n${location.origin}/#recipe-${r.id}`;
+  return `${r.title}\nMakes ${fmtN(r.servings * m)} ${r.yieldLabel || "servings"}${m !== 1 ? ` (${fmtN(m)}× the original)` : ""}${r.time ? " · " + r.time : ""}\n\nINGREDIENTS\n${ing}\n\nDIRECTIONS\n${st}${r.notes ? "\n\nNOTES\n" + r.notes : ""}${r.credit ? "\n\n" + r.credit + (r.source ? " – " + r.source : "") : ""}${noLink ? "" : `\n\n${location.origin}/#recipe-${r.id}`}`;
+}
+// Opens Messages with the whole recipe written out (no link), at the size on screen.
+function textRecipe(r) {
+  const t = recipeText(r, true);
+  if (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)) {
+    location.href = "sms:" + (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(t);
+  } else copyText(t);
 }
 async function shareRecipe(r) {
   const url = location.origin + "/#recipe-" + r.id;
