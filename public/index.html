@@ -975,11 +975,20 @@ $("addGo").onclick = async () => {
   try {
     const blobs = addMode === "photo" ? await Promise.all(photoFiles.map((f) => shrink(f, 1568))) : [];
     const images = await Promise.all(blobs.map(async (b) => ({ type: "image/jpeg", data: await b64(b) })));
-    let d;
-    for (let tryNo = 1; ; tryNo++) {
-      try { d = await api("/api/extract", { images, text, categories: cats() }); break; }
-      catch (e) { if (e.status === 503 && tryNo < 3) { await new Promise((r) => setTimeout(r, 2000 * tryNo)); continue; } throw e; }
-    }
+    // The reader sleeps when it hasn't been used for a while and can take up to
+    // a minute to wake. Keep trying quietly instead of showing an error.
+    let d; const started = Date.now(), hint = $("addBusy").querySelector(".hint"), hint0 = hint.textContent;
+    try {
+      for (let tryNo = 1; ; tryNo++) {
+        try { d = await api("/api/extract", { images, text, categories: cats() }); break; }
+        catch (e) {
+          const wakeable = e.status === 503 || e.status === 504 || e.status === undefined || (e.status === 502 && /reach/i.test(e.message));
+          if (!wakeable || Date.now() - started > 75000) throw e;
+          hint.textContent = "The recipe reader is waking up. This can take up to a minute, no need to tap again.";
+          await new Promise((r) => setTimeout(r, Math.min(2000 + tryNo * 1000, 6000)));
+        }
+      }
+    } finally { hint.textContent = hint0; }
     const x = d.recipe || {};
     const draft = {
       title: String(x.title || ""), category: String(x.category || ""), tags: Array.isArray(x.tags) ? x.tags.map(String) : [],
