@@ -1,5 +1,5 @@
 // The recipe collection, a single recipe, and cooking mode.
-import { S, $, esc, store, icon, frac, val, scaleLine, lines, plural, fmtDay, book, api, upload, img, dishPhoto, originals, isScan, sheet, confirmSheet, busy, toast, copy, SMART, KINDS, kind, dietLabel, cats, catIcon, favs, favBtn, go } from "./core.js";
+import { S, $, esc, store, icon, frac, val, scaleLine, lines, plural, fmtDay, book, api, upload, img, dishPhoto, originals, adjustedText, sheet, confirmSheet, busy, toast, copy, SMART, KINDS, kind, dietLabel, cats, catIcon, favs, favBtn, go } from "./core.js";
 import { openEditor, saveFields } from "./editor.js";
 import { shopRecipe } from "./lists.js";
 import { onMenusHtml } from "./menus.js";
@@ -180,6 +180,7 @@ export function paintRecipe(page, r) {
     <header class="recipe-detail-header"><h1>${esc(r.title)}</h1>
       <div class="recipe-meta">${dietLabel(r)}<span>${esc(r.category)}</span>${r.time ? `<span class="t">${icon("clock")}${esc(r.time)}</span>` : ""}<span class="t">${icon("users")}${esc(frac(r.servings))} ${esc(unit)}</span></div>
       ${r.credit ? `<p class="credit">${src ? `<a href="${esc(src)}" target="_blank" rel="noopener">${esc(r.credit)}</a>` : esc(r.credit)}</p>` : ""}
+      ${r.adjusted ? `<p class="adjusted">${icon("square-pen")}${esc(adjustedText(r))}</p>` : ""}
       ${(r.tags || []).length ? `<div class="tags">${r.tags.map((t) => `<button class="tag" data-tagq="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}</header>
     <div class="recipe-actions">
       <button class="btn btn-primary" id="cookBtn">${icon("chef-hat")}Start cooking</button>
@@ -226,7 +227,7 @@ export function paintRecipe(page, r) {
 }
 export function originalSheet(r) {
   const o = originals(r);
-  const s = sheet({ title: "Original recipe", cls: "wide", body: `<p class="hint">The photo this recipe was read from. Handy for checking an amount. Tap it to zoom in.</p>${o.map((u) => `<figure class="original"><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Original of ${esc(r.title)}"></a><button class="btn btn-secondary small" data-dish="${esc(u)}">This is a photo of the food. Use it as the picture</button></figure>`).join("")}` });
+  const s = sheet({ title: "Original recipe", cls: "wide", body: `<p class="hint">The photo this recipe was read from. Tap it to zoom in.</p>${r.adjusted ? `<div class="notice">${icon("info")}<span>${esc(adjustedText(r))}. The saved recipe is different from this original on purpose.</span></div>` : ""}${o.map((u) => `<figure class="original"><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Original of ${esc(r.title)}"></a><button class="btn btn-secondary small" data-dish="${esc(u)}">This is a photo of the food. Use it as the picture</button></figure>`).join("")}` });
   s.qa("[data-dish]").forEach((b) => (b.onclick = () => busy(b, async () => { const u = b.dataset.dish; await saveFields(r, { photo: u, photoKind: "dish", originals: o.filter((x) => x !== u) }); s.close(); dispatchEvent(new Event("repaint")); toast("Now showing as the recipe's picture."); })));
 }
 async function delRecipe(r) {
@@ -297,7 +298,7 @@ function recipeText(r, noLink) {
   const m = curMult(r); let k = 0;
   const ing = scaled(r, m).map((x) => (x.header ? "\n" + x.header + ":" : "• " + (x.amount ? x.amount + " " : "") + x.rest + (x.pack ? " (" + x.pack + ")" : ""))).join("\n");
   const st = lines(r.steps).map((s) => (isSec(s) ? "\n" + s : ++k + ". " + s)).join("\n");
-  return `${r.title}\nMakes ${frac(r.servings * m)} ${r.yieldLabel || "servings"}${m !== 1 ? ` (${frac(m)}× the original)` : ""}${r.time ? " · " + r.time : ""}\n\nINGREDIENTS\n${ing}\n\nDIRECTIONS\n${st}${r.notes ? "\n\nNOTES\n" + r.notes : ""}${r.credit ? "\n\n" + r.credit + (r.source ? " – " + r.source : "") : ""}${noLink ? "" : `\n\n${location.origin}/#recipe-${r.id}`}`;
+  return `${r.title}\nMakes ${frac(r.servings * m)} ${r.yieldLabel || "servings"}${m !== 1 ? ` (${frac(m)}× the original)` : ""}${r.time ? " · " + r.time : ""}${r.adjusted ? "\n" + adjustedText(r) : ""}\n\nINGREDIENTS\n${ing}\n\nDIRECTIONS\n${st}${r.notes ? "\n\nNOTES\n" + r.notes : ""}${r.credit ? "\n\n" + r.credit + (r.source ? " – " + r.source : "") : ""}${noLink ? "" : `\n\n${location.origin}/#recipe-${r.id}`}`;
 }
 function shareSheet(r) {
   const url = location.origin + "/#recipe-" + r.id, phone = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent);

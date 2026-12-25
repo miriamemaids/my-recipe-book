@@ -54,6 +54,9 @@ function photos(r, incoming, old) {
   if (list.length) r.originals = list;
   const k = incoming.photoKind === undefined ? old?.photoKind : incoming.photoKind;
   if (k === "dish" || k === "scan") r.photoKind = k;
+  // "Recipe adjusted by …": the family's version differs from the original on purpose.
+  const a = incoming.adjusted === undefined ? old?.adjusted : incoming.adjusted;
+  if (a && typeof a === "object") r.adjusted = { at: Number(a.at) || Date.now(), by: str(a.by, 60).trim() };
 }
 
 const TAGS = ["loved", "again", "tweak", "never"];
