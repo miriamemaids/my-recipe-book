@@ -3,7 +3,7 @@
   "short_name": "Recipes",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#c8341c",
+  "background_color": "#F8F4EB",
+  "theme_color": "#F8F4EB",
   "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
 }
