@@ -72,6 +72,8 @@ const unitName = (u, n) => (u === "cup" ? (n > 1 ? "cups" : "cup") : u);
 const fmt = (kind, n) => (kind === "g" || kind === "ml" ? metric(n) : frac(n));
 
 function fixPlural(rest, n) {
+  const size = rest.match(/^\([^)]*\)\s*/);
+  if (size) return size[0] + fixPlural(rest.slice(size[0].length), n);
   const words = rest.split(" ");
   let i = 0;
   while (i < words.length - 1 && ADJ.includes(words[i].toLowerCase())) i++;
@@ -79,7 +81,7 @@ function fixPlural(rest, n) {
   if (!m) return rest;
   const w = m[1].toLowerCase();
   const next = (words[i + 1] || "").toLowerCase().replace(/[^a-z]/g, "");
-  if (PLURAL[next] || SINGULAR[next]) return rest; // "egg yolks", "egg whites": leave the first word alone
+  if (/^eggs?$/.test(w) && (PLURAL[next] || SINGULAR[next])) return rest; // "egg yolks", "egg whites": leave the first word alone
   if (n > 1 && PLURAL[w] && PLURAL[w] !== w) words[i] = PLURAL[w] + m[2];
   else if (n <= 1 && SINGULAR[w] && SINGULAR[w] !== w) words[i] = SINGULAR[w] + m[2];
   return words.join(" ");
@@ -95,8 +97,11 @@ const tidyNum = (t) => t
 // "dissolved in 1/2 cup water". They have to grow with the recipe too.
 const COUNTED = "teaspoons?|tsps?|tablespoons?|tbsps?|cups?|ounces?|oz|pounds?|lbs?|grams?|kilograms?|kg|ml|sticks?|cubes?|cloves?|packets?|packages?|cans?|slices?|egg yolks?|egg whites?|eggs?|additional eggs?|large|medium|small";
 const INNER = new RegExp(`(\\(|\\bor |\\bplus |\\bin |\\+ )((?:about )?)(${NUM})([\\s-]+)(${COUNTED})\\b`, "gi");
-function scaleInner(rest, mult) {
+function scaleInner(rest, mult, counted) {
   if (mult === 1) return rest;
+  // "1 (2.8-ounce) box": that's the size printed on the package, so it stays.
+  const size = counted && rest.match(/^\([^)]*\)\s*/);
+  if (size) return size[0] + scaleInner(rest.slice(size[0].length), mult);
   return rest.replace(INNER, (all, lead, about, n, gap, unit) => {
     const v = val(n);
     if (isNaN(v)) return all;
@@ -159,7 +164,7 @@ function scaleLine(line, mult) {
     rest = fixPlural(rest, b ?? a);
   }
   if (extra) amount += join + extra.amount;
-  return { amount, rest: scaleInner(rest, mult), kind: kind0, base: base0, cups: unit && unit[2] === "vol" && !extra ? (a * unit[3]) / 48 : null };
+  return { amount, rest: scaleInner(rest, mult, !unit), kind: kind0, base: base0, cups: unit && unit[2] === "vol" && !extra ? (a * unit[3]) / 48 : null };
 }
 
 // Writes a total (in tsp, oz, g, ml or fl oz) the way you'd say it in the kitchen.
