@@ -115,7 +115,11 @@ function stepAmounts(steps, ings) {
       return top.find((it) => !used.has(it.i)) || top[0];
     });
     picks.forEach((p) => used.add(p.i));
-    return picks.sort((a, b) => a.i - b.i);
+    // When the step already says how much ("add 3/4 cup flour", "half of the flour", "the rest of the sugar"),
+    // the full amount from the list would be wrong there.
+    const toks = text.toLowerCase().split(/[\s,;:.()]+/), PART = /^(half|rest|remaining|some|third|quarter|reserved|leftover|more|little)$/;
+    const told = (it) => toks.some((w, k) => stem(w) === it.head && toks.slice(Math.max(0, k - 5), k).some((x) => /^[\d½⅓⅔¼¾⅛]/.test(x) || PART.test(x)));
+    return picks.filter((p) => !told(p)).sort((a, b) => a.i - b.i);
   });
 }
 const isSec = (s) => /:$/.test(s) && s.length < 50;
