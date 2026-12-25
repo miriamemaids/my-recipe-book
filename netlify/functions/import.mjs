@@ -1,11 +1,11 @@
-import { json, store } from "../lib/shared.mjs";
-import { saveRecipe } from "../lib/book.mjs";
+import { json, store, isPreview } from "../lib/shared.mjs";
+import { saveRecipe, loadBook } from "../lib/book.mjs";
 
 // Imports a recipe from a web page that publishes standard recipe data
 // (schema.org "Recipe", used by kosher.com and most recipe sites).
 // The recipe keeps a link to the original page and credits the site and author.
 
-const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…", frac12: "½", frac14: "¼", frac34: "¾", deg: "°" };
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…", eacute: "é", egrave: "è", ecirc: "ê", agrave: "à", aacute: "á", acirc: "â", ccedil: "ç", ntilde: "ñ", ouml: "ö", uuml: "ü", icirc: "î", iuml: "ï", oacute: "ó", iacute: "í", uacute: "ú", times: "×", frac12: "½", frac14: "¼", frac34: "¾", deg: "°" };
 const decode = (s) =>
   String(s ?? "")
     .replace(/<[^>]*>/g, " ")
@@ -60,7 +60,7 @@ function siteName(url, rec) {
   return host === "kosher.com" ? "Kosher.com" : host;
 }
 
-async function savePhoto(imgUrl) {
+async function savePhoto(imgUrl, preview) {
   try {
     const res = await fetch(imgUrl, { headers: { "user-agent": "Mozilla/5.0 (recipe book import)" } });
     const type = (res.headers.get("content-type") || "").split(";")[0];
@@ -68,12 +68,13 @@ async function savePhoto(imgUrl) {
     const data = await res.arrayBuffer();
     if (data.byteLength > 4 * 1024 * 1024) return "";
     const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
-    await store("photos").set(id, data, { metadata: { type } });
+    await store("photos", preview).set(id, data, { metadata: { type } });
     return "/api/photo/" + id;
   } catch { return ""; }
 }
 
-export default async (req) => {
+export default async (req, context) => {
+  const preview = isPreview(context, req);
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   const body = await req.json().catch(() => null);
   let url;
@@ -82,7 +83,7 @@ export default async (req) => {
   url.hash = "";
 
   // Already imported? Don't make a second copy.
-  const existing = ((await store("recipes").get("book", { type: "json" }))?.recipes || []).find((r) => r.source && r.source.replace(/\/$/, "") === url.href.replace(/\/$/, ""));
+  const existing = (await loadBook(preview)).recipes.find((r) => r.source && r.source.replace(/\/$/, "") === url.href.replace(/\/$/, ""));
   if (existing) return json({ ok: true, id: existing.id, duplicate: true });
 
   let html;
@@ -104,7 +105,7 @@ export default async (req) => {
   const keywords = decode(Array.isArray(rec.keywords) ? rec.keywords.join(",") : rec.keywords || "").split(",").map((k) => k.trim().toLowerCase()).filter((k) => k && k.length < 25);
   const img = [].concat(rec.image || [])[0];
   const imgUrl = typeof img === "string" ? img : img?.url;
-  const photo = imgUrl && /^https:\/\//.test(imgUrl) ? await savePhoto(imgUrl) : "";
+  const photo = imgUrl && /^https:\/\//.test(imgUrl) ? await savePhoto(imgUrl, preview) : "";
 
   const recipe = {
     id: (decode(rec.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "recipe") + "-" + Math.random().toString(36).slice(2, 6),
@@ -120,7 +121,9 @@ export default async (req) => {
     credit: "From " + site + (author ? ", by " + author : ""),
     photo,
   };
-  const saved = await saveRecipe(recipe);
+  // The page asks for a draft so you can check it first; nothing is saved until you do.
+  if (body.review) return json({ ok: true, draft: recipe });
+  const saved = await saveRecipe(recipe, preview);
   if (!saved) return json({ error: "Couldn't save that recipe." }, 500);
   return json({ ok: true, id: saved.id, title: saved.title });
 };

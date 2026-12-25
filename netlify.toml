@@ -9,3 +9,14 @@
   for = "/index.html"
   [headers.values]
     Cache-Control = "no-cache"
+
+# The page is split into a few small files; always check for the newest of each.
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "no-cache"
