@@ -1,5 +1,5 @@
 // Adding recipes (photo, screenshot, document, link, text, typing) and editing them.
-import { S, $, esc, icon, api, book, upload, shrink, b64, read, wakeReader, sheet, busy, toast, cats, saidKind, isScan, newId, plural, go } from "./core.js";
+import { S, $, esc, store, icon, api, book, upload, shrink, b64, read, wakeReader, sheet, busy, toast, cats, saidKind, isScan, newId, plural, go } from "./core.js";
 import { forget } from "./recipes.js";
 
 /* ---------- reading files ---------- */
@@ -141,6 +141,7 @@ export function openEditor(r, draft) {
     <label class="form-label" for="eIng">Ingredients</label><textarea class="form-textarea" id="eIng" rows="9" placeholder="2 cups flour&#10;1 1/2 tsp salt&#10;## For the glaze&#10;1 cup powdered sugar">${esc(d.ingredients)}</textarea><p class="hint">One per line, amount first. Start a line with ## for a heading.</p>
     <label class="form-label" for="eSteps">Directions</label><textarea class="form-textarea" id="eSteps" rows="9" placeholder="One step per line">${esc(d.steps)}</textarea>
     <label class="form-label" for="eNotes">Recipe notes</label><textarea class="form-textarea" id="eNotes" rows="3">${esc(d.notes)}</textarea>
+    ${r ? `<label class="check"><input type="checkbox" id="eAdj" ${r.adjusted ? "checked" : ""}><span>Show “Recipe adjusted” on this recipe</span></label><div id="eByBox" ${r.adjusted ? "" : "hidden"}><label class="form-label" for="eBy">Adjusted by (optional)</label><input class="form-input" id="eBy" maxlength="60" value="${esc(r.adjusted ? r.adjusted.by : store.get("rb-name", ""))}" placeholder="Your name"></div>` : ""}
     ${f("eTags", "Tags", (d.tags || []).filter((t) => !/^(meat|dairy|pareve|parve|fleishigs?|milchigs?)$/i.test(t)).join(", "), 'placeholder="chanukah, chocolate"')}${f("eSrc", "Source link", d.source, 'type="url" placeholder="https://"')}
     <span class="form-label">Picture of the food</span><div class="photo-edit"><div id="ePrev"></div><button type="button" class="btn btn-secondary small" id="ePick">${icon("camera")}Choose a picture</button><button type="button" class="link" id="eDrop">Remove</button></div></form>`,
     foot: `<button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary" form="editF" id="saveBtn">Save recipe</button>` });
@@ -149,6 +150,13 @@ export function openEditor(r, draft) {
   if (pages.length) q("#seePages").onclick = () => { const p = q("#pages"); if (!p.innerHTML) p.innerHTML = pages.map((b) => `<img src="${URL.createObjectURL(b)}" alt="Original page">`).join(""); p.hidden = !p.hidden; };
   q("#ePick").onclick = () => pickFiles("image/*", false, async ([file]) => { try { blob = await shrink(file); prev(); } catch (e) { s.err(e.message); } });
   q("#eDrop").onclick = () => { blob = null; if (photoKind !== "scan") photo = ""; prev(); };
+  // Changing the amounts or directions ticks the label by itself; untick it for a simple typo.
+  const was = r && [r.ingredients, r.steps].join("|"), changed = () => [q("#eIng").value, q("#eSteps").value].join("|") !== was; let chose = false;
+  if (r) {
+    const box = q("#eAdj"), show = () => (q("#eByBox").hidden = !box.checked);
+    box.onchange = () => { chose = true; show(); };
+    q("#eIng").oninput = q("#eSteps").oninput = () => { if (!chose) { box.checked = !!r.adjusted || changed(); show(); } };
+  }
   q("#editF").onsubmit = (e) => {
     e.preventDefault();
     const title = q("#eTitle").value.trim(); if (!title) return;
@@ -163,6 +171,11 @@ export function openEditor(r, draft) {
       const k = q("#eKind").value, tags = q("#eTags").value.split(",").map((t) => t.trim()).filter(Boolean);
       const recipe = { ...(r || {}), id: r?.id || (d.newId ||= newId()), title, category: q("#eCat").value.trim() || "Other", time: q("#eTime").value.trim(), servings: parseFloat(q("#eServ").value) || 4, yieldLabel: q("#eYield").value.trim() || "servings",
         ingredients: q("#eIng").value, steps: q("#eSteps").value, notes: q("#eNotes").value.trim(), tags: k ? [k, ...tags] : tags, source: q("#eSrc").value.trim(), credit: d.credit || "", photo, photoKind: photo ? photoKind : "", originals: [...new Set(originals)], createdAt: r?.createdAt };
+      if (r) {
+        const by = q("#eBy").value.trim(), on = q("#eAdj").checked;
+        if (on && by) store.set("rb-name", by);
+        recipe.adjusted = on ? { by, at: r.adjusted && !changed() ? r.adjusted.at : Date.now() } : null;
+      }
       await book({ action: "save", recipe });
       forget(recipe.id); s.close();
       if (location.hash === "#recipe-" + recipe.id) dispatchEvent(new Event("repaint")); else go("recipe-" + recipe.id);

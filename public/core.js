@@ -60,6 +60,7 @@ export async function saveMenu(m) { await book({ action: "save-menu", menu: m })
 export const isScan = (r) => !!r.photo && (r.photoKind === "scan" || (r.photoKind !== "dish" && !r.credit && !r.source));
 export const dishPhoto = (r) => (r.photo && !isScan(r) ? r.photo : "");
 export const originals = (r) => [...new Set([...(r.originals || []), ...(isScan(r) ? [r.photo] : [])])];
+export const adjustedText = (r) => (r.adjusted ? "Recipe adjusted" + (r.adjusted.by ? " by " + r.adjusted.by : "") + ", " + fmtDay(r.adjusted.at) : "");
 // Phone-sized copies made by Netlify; falls back to the full photo if that isn't available.
 export const img = (url, w, cls, alt = "") => `<img class="${cls}" src="/.netlify/images?url=${encodeURIComponent(url)}&w=${w}&q=75" data-full="${esc(url)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 document.addEventListener("error", (e) => { const t = e.target; if (t.tagName === "IMG" && t.dataset.full) { const f = t.dataset.full; delete t.dataset.full; t.src = f; } }, true);

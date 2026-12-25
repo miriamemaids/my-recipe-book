@@ -992,6 +992,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .recipe-hero { display: block; aspect-ratio: 5/2; background: var(--linen); }
 .recipe-detail-header { margin: 18px 0; }
 .recipe-detail-header h1 { margin-bottom: 10px; }
+.adjusted { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; font-weight: 600; font-size: 15px; color: var(--accent-text); }
+.adjusted .i { width: 17px; height: 17px; }
 .credit { margin: 8px 0 0; font-weight: 500; font-size: 15px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .tag { border: 0; background: var(--linen); color: #5B5548; border-radius: 20px; padding: 5px 12px; font-size: 13px; min-height: 32px; }
