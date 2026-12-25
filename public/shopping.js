@@ -9,7 +9,7 @@ export const AISLES = ["Produce", "Dairy", "Meat", "Fish", "Pantry", "Baking", "
 // Brand names change nothing about what goes in the pot: "Gefen Salt" is salt.
 const BRANDS = /\b(gefen|haddar|glicks|tuscanini|pereg|bartenura|heaven (?:&|and) earth|dorot(?: gardens)?|shibolim|mehadrin|telma|tonnelli|alfasi|baron herzog|chef jeff|health garden|elite|kedem|liebers?|mishpacha|osem|manischewitz|streits|roland)\b\s*/gi;
 const PREP = /\b(finely|thinly|thickly|roughly|coarsely|freshly|lightly|very|chopped|diced|minced|sliced|melted|softened|beaten|packed|sifted|peeled|cubed|julienned|rinsed|drained|halved|quartered|mashed|separated|at room temperature|room temperature|assorted|firm|heaping|level|scant)\b\s*/gi;
-const SIZE = /\b(extra-large|large|medium|small|jumbo|whole|big|ripe)\b\s*/gi;
+const SIZE = /\b(extra-large|large|medium|small|jumbo|whole(?= (?:egg|onion|chicken|clove|garlic))|big|ripe)\b\s*/gi;
 const BOX = /^((?:\([^)]*\)\s*)?)((?:large|medium|small|mini|thin)\s+)?(cans?|packages?|packets?|pkgs?|sticks?|cloves?|bags?|jars?|bunch(?:es)?|heads?|box(?:es)?|containers?|bottles?|envelopes?|sheets?|slices?|pieces?|sprigs?|cubes?|stalks?|loaf|loaves|quarts?|pints?|gallons?|batch(?:es)?|cartons?|tubs?|trays?|dozen)\b\s*(?:of\s+)?/i;
 const ONE = { boxes: "box", bunches: "bunch", batches: "batch", loaves: "loaf", pkg: "package", pkgs: "package" };
 const single = (w) => { w = w.toLowerCase(); return ONE[w] || (w.endsWith("s") ? w.slice(0, -1) : w); };
