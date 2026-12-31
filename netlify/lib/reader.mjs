@@ -32,7 +32,7 @@ function access() {
   const env = process.env;
   if (env.ANTHROPIC_API_KEY) return { key: env.ANTHROPIC_API_KEY, base: env.ANTHROPIC_BASE_URL || "https://api.anthropic.com" };
   if (env.NETLIFY_AI_GATEWAY_KEY && (env.ANTHROPIC_BASE_URL || env.NETLIFY_AI_GATEWAY_URL))
-    return { key: env.NETLIFY_AI_GATEWAY_KEY, base: env.ANTHROPIC_BASE_URL || env.NETLIFY_AI_GATEWAY_URL.replace(/\/$/, "") + "/anthropic" };
+    return { key: env.NETLIFY_AI_GATEWAY_KEY, base: env.ANTHROPIC_BASE_URL || env.NETLIFY_AI_GATEWAY_URL };
   return {};
 }
 // The page asks this as soon as you open "Add", so the reader is awake before it's needed.
