@@ -30,7 +30,7 @@ export function readBody(body, maxImages) {
 // is documented as always present, so use that before giving up.
 function access() {
   const env = process.env;
-  if (env.ANTHROPIC_API_KEY) return { key: env.ANTHROPIC_API_KEY, base: env.ANTHROPIC_BASE_URL || "https://api.anthropic.com" };
+  delete env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_BASE_URL; // TEMPORARY: preview test only
   if (env.NETLIFY_AI_GATEWAY_KEY && (env.ANTHROPIC_BASE_URL || env.NETLIFY_AI_GATEWAY_URL))
     return { key: env.NETLIFY_AI_GATEWAY_KEY, base: env.ANTHROPIC_BASE_URL || env.NETLIFY_AI_GATEWAY_URL };
   return {};
